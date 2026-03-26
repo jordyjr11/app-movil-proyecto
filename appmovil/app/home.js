@@ -1,103 +1,105 @@
-import { View, Text, Button, StyleSheet } from "react-native";
-import { useEffect, useState } from "react";
+import React, { useState, useEffect } from 'react';
+import { ScrollView, View, Text, Button, StyleSheet } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
-import { router } from "expo-router";
+import { router } from 'expo-router';
+import NativeFeatures from '../components/native-features';
 
 export default function Home() {
+  const [usuario, setUsuario] = useState('');
+  const [mensaje, setMensaje] = useState('');
+  const [loading, setLoading] = useState(true);
 
-  const [usuario,setUsuario] = useState("");
-  const [mensaje,setMensaje] = useState("");
-
-  useEffect(()=>{
+  useEffect(() => {
     cargarDatos();
-  },[]);
+  }, []);
 
-  const cargarDatos = async()=>{
-
+  const cargarDatos = async () => {
+    setLoading(true);
     try {
+      const token = await SecureStore.getItemAsync('token');
+      if (!token) {
+        router.replace('/login');
+        return;
+      }
 
-      const token = await SecureStore.getItemAsync("token");
-
-      const response = await fetch("http://192.168.1.124:8000/api/dashboard/",{
-        method:"GET",
-        headers:{
-          "Authorization":`Bearer ${token}`,
-          "Content-Type":"application/json"
-        }
+      const response = await fetch('http://192.168.1.28:8000/api/dashboard/', {
+        method: 'GET',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
       });
 
-      if(response.status === 401){
-
-        await SecureStore.deleteItemAsync("token");
-        router.replace("/login");
+      if (response.status === 401) {
+        await SecureStore.deleteItemAsync('token');
+        router.replace('/login');
         return;
-
       }
 
       const data = await response.json();
-
       setUsuario(data.usuario);
       setMensaje(data.mensaje);
-
-    } catch(error){
-
-      alert("Error de conexión: " + error.message);
-
-    }
-
-  };
-
-  const logout = async()=>{
-
-    try {
-
-      await SecureStore.deleteItemAsync("token");
-
-      router.replace("/login");
-
     } catch (error) {
-
-      console.log("Error al eliminar token:", error);
-      router.replace("/login");
-
+      alert('Error de conexión: ' + error.message);
+    } finally {
+      setLoading(false);
     }
-
   };
 
-  return(
+  const logout = async () => {
+    try {
+      await SecureStore.deleteItemAsync('token');
+    } catch (error) {
+      console.log('Error al eliminar token:', error);
+    } finally {
+      router.replace('/login');
+    }
+  };
 
-    <View style={styles.container}>
+  return (
+    <ScrollView contentContainerStyle={styles.container}>
+      {/* Componente NativeFeatures con cámara, ubicación y backend */}
+      <NativeFeatures />
 
+      {/* Información del usuario */}
       <Text style={styles.titulo}>Dashboard</Text>
-
       <Text style={styles.texto}>Usuario: {usuario}</Text>
-
       <Text style={styles.texto}>{mensaje}</Text>
 
-      <Button title="Cerrar sesión" onPress={logout}/>
+      {/* Botón de logout */}
+      <View style={styles.logoutButton}>
+        <Button title="Cerrar sesión" onPress={logout} color="#FF4D4D" />
+      </View>
 
-    </View>
-
+      {loading && <Text style={styles.loading}>Cargando...</Text>}
+    </ScrollView>
   );
-
 }
 
 const styles = StyleSheet.create({
-
-  container:{
-    flex:1,
-    justifyContent:"center",
-    alignItems:"center"
+  container: {
+    flexGrow: 1,
+    justifyContent: 'flex-start',
+    alignItems: 'center',
+    backgroundColor: '#F8F8F8',
+    padding: 16,
   },
-
-  titulo:{
-    fontSize:28,
-    marginBottom:20
+  titulo: {
+    fontSize: 28,
+    fontWeight: 'bold',
+    marginVertical: 20,
   },
-
-  texto:{
-    fontSize:18,
-    marginBottom:10
-  }
-
+  texto: {
+    fontSize: 18,
+    marginBottom: 10,
+  },
+  logoutButton: {
+    marginTop: 20,
+    width: '60%',
+  },
+  loading: {
+    marginTop: 10,
+    fontSize: 16,
+    color: 'gray',
+  },
 });

@@ -1,6 +1,6 @@
 """
 Django settings for backend project.
-Generado automáticamente.
+Configuración lista para pruebas con app móvil.
 """
 
 from pathlib import Path
@@ -12,7 +12,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # --- Seguridad ---
 SECRET_KEY = 'tu-secret-key-aqui'  # cambiar si vas a producción
 DEBUG = True
-ALLOWED_HOSTS = ['192.168.1.124', 'localhost', '127.0.0.1']
+ALLOWED_HOSTS = ["192.168.1.28", "localhost", "127.0.0.1"]
 
 # --- Aplicaciones instaladas ---
 INSTALLED_APPS = [
@@ -23,14 +23,17 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
 
+    # Librerías externas
     'rest_framework',
     'corsheaders',
+
+    # Apps locales
     'accounts',
 ]
 
 # --- Middleware ---
 MIDDLEWARE = [
-    'corsheaders.middleware.CorsMiddleware',  # debe ir arriba
+    'corsheaders.middleware.CorsMiddleware',  # debe ir primero
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -41,7 +44,9 @@ MIDDLEWARE = [
 ]
 
 # --- CORS ---
-CORS_ALLOW_ALL_ORIGINS = True
+CORS_ALLOW_ALL_ORIGINS = True  # Permite cualquier origen en pruebas
+# Para restringir a tu red local:
+# CORS_ALLOWED_ORIGINS = ["http://192.168.1.28:8000"]
 
 # --- URLs ---
 ROOT_URLCONF = 'backend.urls'
@@ -50,7 +55,7 @@ ROOT_URLCONF = 'backend.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
+        'DIRS': [],  # puedes agregar carpetas de templates aquí
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -66,7 +71,7 @@ TEMPLATES = [
 # --- WSGI ---
 WSGI_APPLICATION = 'backend.wsgi.application'
 
-# --- Base de datos (SQLite simple) ---
+# --- Base de datos ---
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
@@ -76,31 +81,20 @@ DATABASES = {
 
 # --- Contraseñas ---
 AUTH_PASSWORD_VALIDATORS = [
-    {
-        'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator',
-    },
-    {
-        'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator',
-    },
-    {
-        'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator',
-    },
-    {
-        'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator',
-    },
+    {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator',},
+    {'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator',},
+    {'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator',},
+    {'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator',},
 ]
 
 # --- Internacionalización ---
 LANGUAGE_CODE = 'en-us'
-TIME_ZONE = 'UTC'
+TIME_ZONE = 'America/Guayaquil'
 USE_I18N = True
 USE_TZ = True
 
 # --- Archivos estáticos ---
-STATIC_URL = 'static/'
-
-# --- CORS ---
-CORS_ALLOW_ALL_ORIGINS = True
+STATIC_URL = '/static/'
 
 # --- Django REST Framework y JWT ---
 REST_FRAMEWORK = {
@@ -108,7 +102,7 @@ REST_FRAMEWORK = {
         'rest_framework_simplejwt.authentication.JWTAuthentication',
     ),
     'DEFAULT_PERMISSION_CLASSES': (
-        'rest_framework.permissions.AllowAny',
+        'rest_framework.permissions.AllowAny',  # Cambiar a IsAuthenticated si quieres proteger endpoints
     ),
     'DEFAULT_RENDERER_CLASSES': [
         'rest_framework.renderers.JSONRenderer',
@@ -117,4 +111,20 @@ REST_FRAMEWORK = {
 
 SIMPLE_JWT = {
     'ACCESS_TOKEN_LIFETIME': timedelta(minutes=60),
+    # 'REFRESH_TOKEN_LIFETIME': timedelta(days=1),  # opcional
+}
+
+# --- Opcional: configuración de logs para desarrollo ---
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'handlers': {
+        'console': {
+            'class': 'logging.StreamHandler',
+        },
+    },
+    'root': {
+        'handlers': ['console'],
+        'level': 'DEBUG',
+    },
 }
