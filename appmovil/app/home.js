@@ -15,14 +15,16 @@ export default function Home() {
 
   const cargarDatos = async () => {
     setLoading(true);
+
     try {
       const token = await SecureStore.getItemAsync('token');
+
       if (!token) {
         router.replace('/login');
         return;
       }
 
-      const response = await fetch('http://192.168.1.28:8000/api/dashboard/', {
+      const response = await fetch('http://192.168.1.15:8000/api/dashboard/', {
         method: 'GET',
         headers: {
           Authorization: `Bearer ${token}`,
@@ -37,10 +39,12 @@ export default function Home() {
       }
 
       const data = await response.json();
-      setUsuario(data.usuario);
-      setMensaje(data.mensaje);
+
+      setUsuario(data.usuario || 'Usuario');
+      setMensaje(data.mensaje || 'Bienvenido al sistema');
     } catch (error) {
-      alert('Error de conexión: ' + error.message);
+      console.log('Error dashboard:', error);
+      setMensaje('⚠️ No se pudo cargar el dashboard');
     } finally {
       setLoading(false);
     }
@@ -58,17 +62,26 @@ export default function Home() {
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
-      {/* Componente NativeFeatures con cámara, ubicación y backend */}
       <NativeFeatures />
 
-      {/* Información del usuario */}
+      <View style={styles.aiButton}>
+        <Button
+          title="Diagnóstico IA 🌿"
+          onPress={() => router.push('/diagnostico')}
+          color="#4CAF50"
+        />
+      </View>
+
       <Text style={styles.titulo}>Dashboard</Text>
       <Text style={styles.texto}>Usuario: {usuario}</Text>
       <Text style={styles.texto}>{mensaje}</Text>
 
-      {/* Botón de logout */}
       <View style={styles.logoutButton}>
-        <Button title="Cerrar sesión" onPress={logout} color="#FF4D4D" />
+        <Button
+          title="Cerrar sesión"
+          onPress={logout}
+          color="#FF4D4D"
+        />
       </View>
 
       {loading && <Text style={styles.loading}>Cargando...</Text>}
@@ -92,6 +105,10 @@ const styles = StyleSheet.create({
   texto: {
     fontSize: 18,
     marginBottom: 10,
+  },
+  aiButton: {
+    marginTop: 20,
+    width: '80%',
   },
   logoutButton: {
     marginTop: 20,

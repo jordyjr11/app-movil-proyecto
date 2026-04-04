@@ -12,6 +12,7 @@
       "supportsTablet": true
     },
     "android": {
+      "usesCleartextTraffic": true,
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -40,7 +41,14 @@
           }
         }
       ],
-      "expo-secure-store"
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "La app necesita acceso a tu galería para seleccionar fotos del cultivo.",
+          "cameraPermission": "La app necesita acceso a tu cámara para tomar fotos del cultivo."
+        }
+      ],
+      "expo-location"
     ],
     "experiments": {
       "typedRoutes": true,
